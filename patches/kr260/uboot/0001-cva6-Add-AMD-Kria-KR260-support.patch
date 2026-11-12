@@ -1,0 +1,129 @@
+From d8d3b1538075951fd55ac44b2b0f0a07029e6aec Mon Sep 17 00:00:00 2001
+From: mkdigitals <mkaradayi101@gmail.com>
+Date: Thu, 5 Nov 2026 15:19:31 +0200
+Subject: [PATCH] cva6: Add AMD Kria KR260 support
+
+CVA6 in the KR260 PL with 2 GiB of PS DDR at 0x8000_0000. No SD card,
+SPI or Ethernet on the CVA6 side: the PS loads OpenSBI+U-Boot and the
+FIT image into DRAM over JTAG, U-Boot boots the FIT from memory.
+
+Based on the Genesys 2 board support of the CVA6 SDK.
+
+Signed-off-by: mkdigitals <mkaradayi101@gmail.com>
+---
+ arch/riscv/Kconfig                       |  4 ++++
+ board/openhwgroup/cva6_kr260/Kconfig     | 30 ++++++++++++++++++++++++
+ board/openhwgroup/cva6_kr260/Makefile    |  1 +
+ board/openhwgroup/cva6_kr260/cva6.c      | 17 ++++++++++++++
+ include/configs/openhwgroup_cva6_kr260.h |  8 +++++++
+ 5 files changed, 60 insertions(+)
+ create mode 100644 board/openhwgroup/cva6_kr260/Kconfig
+ create mode 100644 board/openhwgroup/cva6_kr260/Makefile
+ create mode 100644 board/openhwgroup/cva6_kr260/cva6.c
+ create mode 100644 include/configs/openhwgroup_cva6_kr260.h
+
+diff --git a/arch/riscv/Kconfig b/arch/riscv/Kconfig
+index 79867656..09d5080f 100644
+--- a/arch/riscv/Kconfig
++++ b/arch/riscv/Kconfig
+@@ -43,6 +43,9 @@ config TARGET_SIFIVE_UNMATCHED
+ 	bool "Support SiFive Unmatched Board"
+ 	select SYS_CACHE_SHIFT_6
+ 
++config TARGET_OPENHWGROUP_CVA6_KR260
++	bool "Target cva6 architecture on AMD Kria KR260 board"
++
+ config TARGET_SIPEED_MAIX
+ 	bool "Support Sipeed Maix Board"
+ 	select SYS_CACHE_SHIFT_6
+@@ -119,6 +122,7 @@ source "board/spacemit/bananapi-f3/Kconfig"
+ source "board/starfive/visionfive2/Kconfig"
+ source "board/thead/th1520_lpi4a/Kconfig"
+ source "board/xilinx/mbv/Kconfig"
++source "board/openhwgroup/cva6_kr260/Kconfig"
+ 
+ # platform-specific options below
+ source "arch/riscv/cpu/andes/Kconfig"
+diff --git a/board/openhwgroup/cva6_kr260/Kconfig b/board/openhwgroup/cva6_kr260/Kconfig
+new file mode 100644
+index 00000000..268b81d1
+--- /dev/null
++++ b/board/openhwgroup/cva6_kr260/Kconfig
+@@ -0,0 +1,30 @@
++if TARGET_OPENHWGROUP_CVA6_KR260
++
++config SYS_BOARD
++	default "cva6_kr260"
++
++config SYS_VENDOR
++	default "openhwgroup"
++
++config SYS_CPU
++	default "generic"
++
++config SYS_CONFIG_NAME
++	default "openhwgroup_cva6_kr260"
++
++config TEXT_BASE
++	hex
++	default 0x80200000 if SPL
++	default 0x80000000 if !RISCV_SMODE
++	default 0x80200000 if RISCV_SMODE && ARCH_RV64I
++	default 0x80400000 if RISCV_SMODE && ARCH_RV32I
++
++config SPL_TEXT_BASE
++	hex
++	default 0x08000000
++
++config BOARD_SPECIFIC_OPTIONS # dummy
++	def_bool y
++	select GENERIC_RISCV
++
++endif
+diff --git a/board/openhwgroup/cva6_kr260/Makefile b/board/openhwgroup/cva6_kr260/Makefile
+new file mode 100644
+index 00000000..b5d48306
+--- /dev/null
++++ b/board/openhwgroup/cva6_kr260/Makefile
+@@ -0,0 +1 @@
++obj-y	+= cva6.o
+diff --git a/board/openhwgroup/cva6_kr260/cva6.c b/board/openhwgroup/cva6_kr260/cva6.c
+new file mode 100644
+index 00000000..0393a6d8
+--- /dev/null
++++ b/board/openhwgroup/cva6_kr260/cva6.c
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: GPL-2.0+
++/*
++ * CVA6 on the AMD Kria KR260. The PS (A53) loads OpenSBI+U-Boot and the FIT
++ * image into CVA6 DRAM over JTAG before it releases CVA6 from reset, so
++ * there is nothing to set up here.
++ */
++#include <init.h>
++
++int board_init(void)
++{
++	return 0;
++}
++
++int ft_board_setup(void *fdt, struct bd_info *bd)
++{
++	return 0;
++}
+diff --git a/include/configs/openhwgroup_cva6_kr260.h b/include/configs/openhwgroup_cva6_kr260.h
+new file mode 100644
+index 00000000..8449538c
+--- /dev/null
++++ b/include/configs/openhwgroup_cva6_kr260.h
+@@ -0,0 +1,8 @@
++#ifndef __CONFIG_H
++#define __CONFIG_H
++
++#include <linux/sizes.h>
++
++#define CFG_SYS_SDRAM_BASE 0x80000000
++
++#endif
+-- 
+2.53.0
+
