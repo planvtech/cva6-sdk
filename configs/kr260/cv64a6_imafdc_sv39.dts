@@ -16,10 +16,10 @@
   cpus {
     #address-cells = <1>;
     #size-cells = <0>;
-    // CVA6 clock 90.909 MHz (cva6 CLK_PERIOD_NS = 11: IOPLL 1000 MHz / 11); the CLINT timer runs at half
-    timebase-frequency = <45454545>; // 45.455 MHz
+    // CVA6 clock 76.923 MHz (cva6 clock_hz of the kr260 board: IOPLL 1000 MHz / 13); the CLINT timer runs at half
+    timebase-frequency = <38461538>; // 38.462 MHz
     CPU0: cpu@0 {
-      clock-frequency = <90909090>; // 90.909 MHz
+      clock-frequency = <76923076>; // 76.923 MHz
       device_type = "cpu";
       reg = <0>;
       status = "okay";
@@ -77,7 +77,7 @@
     uart@10000000 {
       compatible = "ns16750", "ns16550";
       reg = <0x0 0x10000000 0x0 0x1000>;
-      clock-frequency = <90909090>; // UART divider: same clock as CVA6
+      clock-frequency = <76923076>; // UART divider: same clock as CVA6
       current-speed = <115200>;
       interrupt-parent = <&PLIC0>;
       interrupts = <1>;
