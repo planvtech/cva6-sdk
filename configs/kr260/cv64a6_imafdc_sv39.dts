@@ -25,7 +25,10 @@
       status = "okay";
       compatible = "eth, cva6", "riscv";
       riscv,base = "rv64i";
+      // "b" is listed for completeness; Linux 7.1 does not expand it, so
+      // its parts zba, zbb and zbs are listed as well.
       riscv,isa-extensions = "i", "m", "a", "f", "d", "c", "b",
+                             "zba", "zbb", "zbs",
                              "zifencei", "zicsr",
                              "zicntr", "zihpm",
                              "zbc", "zcb", "zkn";
